@@ -69,6 +69,12 @@ public class AgentController {
                 return;
             }
             settings.setAppStartTime(System.currentTimeMillis());
+            if (settings.isBaseUrlSet() && settings.getBaseUrl().contains("mdm.simfone.example")) {
+                // Builds up to 0.1.0-exp.2 saved a placeholder server: replace it with the real one
+                settings.setBaseUrl(BuildConfig.BASE_URL);
+                settings.setSecondaryBaseUrl(BuildConfig.SECONDARY_BASE_URL);
+                com.simfone.mdm.server.ServerServiceKeeper.resetServices();
+            }
             if (!settings.isBaseUrlSet()) {
                 // ADB-provisioned devices have no QR extras: pin the compiled-in server
                 settings.setBaseUrl(BuildConfig.BASE_URL);

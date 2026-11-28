@@ -56,6 +56,7 @@
     <string name="settings_device_id">Set device ID</string>
     <string name="settings_reenroll">Re-enroll now</string>
     <string name="settings_wifi">Wi-Fi</string>
+    <string name="settings_android">Android Settings</string>
     <string name="settings_send_logs">Send logs</string>
     <string name="settings_logs_sent">Logs queued for upload.</string>
     <string name="settings_temp_unlock">Temporary admin unlock (15 min)</string>

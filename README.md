@@ -38,7 +38,7 @@ SIMFONE_MANIFEST_PUBKEY=...        # from tools/simfone_admin.py new-manifest-ke
 SIMFONE_MANIFEST_URL=https://<second-provider>/simfone/manifest.json
 ```
 
-Also set `BASE_URL` / `SECONDARY_BASE_URL` in `app/build.gradle` to your server.
+Server: `BASE_URL` / `SECONDARY_BASE_URL` in `app/build.gradle` (https://mdm.carpathianmdm.com).
 
 > **Back up the signing keystore and the offline master key in 2+ places.**
 > Losing the keystore means no more updates for the fleet. Losing the master key means no offline

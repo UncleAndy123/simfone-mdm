@@ -112,8 +112,19 @@ public class SettingsActivity extends AppCompatActivity {
 
     // -------------------------------------------------------------------------------- pages
 
+    /** True until the phone has received its first configuration: nothing is enforced yet. */
+    private boolean notEnrolled() {
+        return SettingsHelper.getInstance(this).getConfig() == null;
+    }
+
     private void showLogin() {
         ServerConfig config = SettingsHelper.getInstance(this).getConfig();
+        if (config == null && !ReleaseManager.isParkedOrReleased(this)) {
+            // Like upstream Headwind: before enrollment the setup screen is open, so the installer
+            // can fix the server URL / device ID. Once a config arrives, the PIN is required.
+            replaceAll(this::showMenu);
+            return;
+        }
         boolean pinAvailable = config != null && config.getPassword() != null && !config.getPassword().isEmpty();
         List<Item> items = new ArrayList<>();
         if (pinAvailable) {
@@ -151,11 +162,22 @@ public class SettingsActivity extends AppCompatActivity {
                 body.setText(R.string.settings_sync_started);
             }));
         }
-        items.add(new Item(getString(R.string.settings_server), () -> push(() ->
-                showCode(OfflineCode.ACTION_SETTINGS, () -> replace(this::showServer)))));
+        if (notEnrolled()) {
+            items.add(new Item(getString(R.string.settings_server), () -> push(this::showServer)));
+        } else {
+            items.add(new Item(getString(R.string.settings_server), () -> push(() ->
+                    showCode(OfflineCode.ACTION_SETTINGS, () -> replace(this::showServer)))));
+        }
         items.add(new Item(getString(R.string.settings_wifi), () -> {
             try {
                 startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));
+            } catch (Exception e) {
+                body.setText(e.getMessage());
+            }
+        }));
+        items.add(new Item(getString(R.string.settings_android), () -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_SETTINGS));
             } catch (Exception e) {
                 body.setText(e.getMessage());
             }
@@ -218,6 +240,11 @@ public class SettingsActivity extends AppCompatActivity {
         b.append('\n');
         b.append("Config: ").append(c != null && c.getDescription() != null ? c.getDescription() : (c != null ? "loaded" : "none")).append('\n');
         b.append("Last sync: ").append(last == 0 ? "never" : DateFormat.format("yyyy-MM-dd HH:mm", last)).append('\n');
+        String err = com.simfone.mdm.core.SyncStatus.lastError(this);
+        if (err != null) {
+            b.append("Last error (").append(DateFormat.format("MM-dd HH:mm", com.simfone.mdm.core.SyncStatus.lastAttempt(this)))
+                    .append("): ").append(err).append('\n');
+        }
         b.append("Policies: ").append(PolicyLedger.get(this).summary()).append('\n');
         b.append("Offline key: ").append(OfflineCode.hasKey(this) ? "installed" : "MISSING").append('\n');
         long unlock = PolicyEnforcer.temporaryUnlockRemainingMs(this);
@@ -312,7 +339,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private String statusLine() {
-        String state = ReleaseManager.getState(this);
+        String state = notEnrolled() ? "NOT ENROLLED - check Server / Device ID" : ReleaseManager.getState(this);
         long unlock = PolicyEnforcer.temporaryUnlockRemainingMs(this);
         return SettingsHelper.getInstance(this).getDeviceId() + " - " + state
                 + (unlock > 0 ? " - unlocked " + (unlock / 60000 + 1) + " min" : "");

@@ -30,6 +30,7 @@ import com.simfone.mdm.json.Download;
 import com.simfone.mdm.json.PushMessage;
 import com.simfone.mdm.json.RemoteFile;
 import com.simfone.mdm.json.ServerConfig;
+import com.simfone.mdm.core.SyncStatus;
 import com.simfone.mdm.policy.PolicyEnforcer;
 import com.simfone.mdm.pro.worker.DetailedInfoWorker;
 import com.simfone.mdm.server.ServerServiceKeeper;
@@ -156,10 +157,12 @@ public class ConfigUpdater {
                 switch ( result ) {
                     case Const.TASK_SUCCESS:
                         RemoteLogger.log(context, Const.LOG_INFO, "Configuration updated");
+                        SyncStatus.record(context, null);
                         updateRemoteLogConfig();
                         break;
                     case Const.TASK_ERROR:
                         RemoteLogger.log(context, Const.LOG_WARN, "Failed to update config: server error");
+                        SyncStatus.record(context, "Server error: " + getErrorText());
                         if (uiNotifier != null) {
                             uiNotifier.onConfigUpdateServerError(getErrorText());
                         }
@@ -167,6 +170,7 @@ public class ConfigUpdater {
                         break;
                     case Const.TASK_NETWORK_ERROR:
                         RemoteLogger.log(context, Const.LOG_WARN, "Failed to update config: network error");
+                        SyncStatus.record(context, "Network error: " + getErrorText());
                         if (retryCount > 0) {
                             // Retry the request because WiFi may not yet be initialized
                             retryCount--;

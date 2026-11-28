@@ -42,8 +42,8 @@ android {
         // RELEASES: bump versionCode on master and CI publishes GitHub release v<versionName>.
         // versionCode must only ever grow, or Device Owner self-updates are refused.
         // A versionName with "-" (e.g. 0.2.0-exp.1) is published as a pre-release.
-        versionCode 10002
-        versionName "0.1.0-exp.2"
+        versionCode 10003
+        versionName "0.1.0-exp.3"
         buildFeatures {
             aidl true
             buildConfig = true
@@ -53,9 +53,9 @@ android {
         manifestPlaceholders = [secretCode: "7463"]
 
         // Default URL of the web panel (scheme + host!). Overridden by the QR code (com.hmdm.BASE_URL).
-        buildConfigField("String", "BASE_URL", "\"https://mdm.simfone.example\"")
+        buildConfigField("String", "BASE_URL", "\"https://mdm.carpathianmdm.com\"")
         // Secondary address of the web panel, called when the primary host is not available.
-        buildConfigField("String", "SECONDARY_BASE_URL", "\"https://mdm.simfone.example\"")
+        buildConfigField("String", "SECONDARY_BASE_URL", "\"https://mdm.carpathianmdm.com\"")
         // Relative path of the web panel on the server. Keep it empty if installed in the root
         buildConfigField("String", "SERVER_PROJECT", "\"\"")
         // Headless: the device ID is never typed in. "serial", "imei" or "mac".
