@@ -219,10 +219,25 @@ public class SettingsActivity extends AppCompatActivity {
                     showCode(OfflineCode.ACTION_PARK, () -> runAndClose(() ->
                             ReleaseManager.park(getApplicationContext(), "offline code"))))));
         }
-        items.add(new Item(getString(R.string.settings_release), () -> push(() ->
-                showCode(OfflineCode.ACTION_RELEASE, () -> runAndClose(() ->
-                        ReleaseManager.release(getApplicationContext(), "offline code"))))));
+        if (notEnrolled()) {
+            // Never enrolled = nothing managed yet: allow removing SimFone without a code
+            // (e.g. a test install, or a phone provisioned against the wrong server).
+            items.add(new Item(getString(R.string.settings_release), () -> push(this::showConfirmRemove)));
+        } else {
+            items.add(new Item(getString(R.string.settings_release), () -> push(() ->
+                    showCode(OfflineCode.ACTION_RELEASE, () -> runAndClose(() ->
+                            ReleaseManager.release(getApplicationContext(), "offline code"))))));
+        }
         items.add(new Item(getString(R.string.settings_close), this::finish));
+        adapter.set(items);
+    }
+
+    private void showConfirmRemove() {
+        page(getString(R.string.settings_release), getString(R.string.settings_confirm_remove), false, 0);
+        List<Item> items = new ArrayList<>();
+        items.add(new Item(getString(R.string.settings_back), this::pop));
+        items.add(new Item(getString(R.string.settings_remove_now), () -> runAndClose(() ->
+                ReleaseManager.release(getApplicationContext(), "removed before enrollment"))));
         adapter.set(items);
     }
 

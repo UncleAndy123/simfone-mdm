@@ -14,8 +14,8 @@
 #   SIMFONE_LIBRARY_API_KEY    shared with launcher / KyCall / dpadsms
 #   SIMFONE_MANIFEST_PUBKEY    fallback manifest public key (optional)
 #   SIMFONE_MANIFEST_URL       fallback manifest URL (optional)
-# Without the keystore secret, a pre-release is signed with a throwaway key and marked
-# "NOT FOR FLEET" (it can never be updated by a release-signed build). Normal releases fail.
+# Without the keystore secrets the run fails: every build must be signed with the same key,
+# otherwise it can't be installed over the previous one.
 
 name: Release
 
@@ -118,19 +118,10 @@ jobs:
               echo "SIMFONE_KEY_PASSWORD=$KEY_PASSWORD"
             } >> "$props"
             echo "SIGNING=release" >> "$GITHUB_ENV"
-          elif [[ "$PRERELEASE" == "true" ]]; then
-            echo "::warning::No release keystore secret: pre-release is signed with a throwaway key (NOT FOR FLEET)"
-            keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.jks" -storepass throwaway -keypass throwaway \
-              -alias throwaway -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=SimFone experimental" >/dev/null
-            {
-              echo "SIMFONE_KEYSTORE=$RUNNER_TEMP/throwaway.jks"
-              echo "SIMFONE_KEYSTORE_PASSWORD=throwaway"
-              echo "SIMFONE_KEY_ALIAS=throwaway"
-              echo "SIMFONE_KEY_PASSWORD=throwaway"
-            } >> "$props"
-            echo "SIGNING=throwaway" >> "$GITHUB_ENV"
           else
-            echo "::error::Stable releases need the SIMFONE_KEYSTORE_B64 secret"; exit 1
+            # Every release must be signed with the SAME key, or Android refuses to install it
+            # over the previous one (and a Device Owner can't be uninstalled to make room).
+            echo "::error::Add the SIMFONE_KEYSTORE_B64, SIMFONE_KEYSTORE_PASSWORD, SIMFONE_KEY_ALIAS and SIMFONE_KEY_PASSWORD secrets (see README)"; exit 1
           fi
           [[ -z "$REQUEST_SIGNATURE" ]] && echo "::warning::SIMFONE_REQUEST_SIGNATURE not set: built with the placeholder (won't match a real server)"
           true
@@ -166,8 +157,6 @@ jobs:
           sha256sum "$APK" | sed 's| dist/||' > dist/SHA256SUMS
           cat > dist/notes.md <<EOF
           **SimFone MDM ${SIMFONE_VERSION_NAME}** (versionCode ${SIMFONE_VERSION_CODE})
-
-          Signing: **${SIGNING}**$( [[ "$SIGNING" == throwaway ]] && echo ' - experimental, NOT FOR FLEET: cannot be updated by release-signed builds.' )
 
           QR \`PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM\`: \`${CHECKSUM}\`
 

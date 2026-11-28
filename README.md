@@ -59,9 +59,8 @@ Bump `versionCode` (and `versionName`) in `app/build.gradle` and push to `master
 - Secrets: `SIMFONE_KEYSTORE_B64` (`base64 -w0 simfone-release.jks`), `SIMFONE_KEYSTORE_PASSWORD`,
   `SIMFONE_KEY_ALIAS`, `SIMFONE_KEY_PASSWORD`, `SIMFONE_REQUEST_SIGNATURE`,
   `SIMFONE_LIBRARY_API_KEY`, optional `SIMFONE_MANIFEST_PUBKEY`, `SIMFONE_MANIFEST_URL`.
-- Without the keystore secret, pre-releases are signed with a throwaway key and marked
-  **NOT FOR FLEET** (a phone running one can't be updated by a release-signed build);
-  normal releases fail.
+- The keystore secrets are required for every release: all builds must be signed with the same
+  key, or Android won't install one over another (and a Device Owner can't be uninstalled).
 
 ### hmdm-lib (companion apps)
 

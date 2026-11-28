@@ -57,6 +57,8 @@
     <string name="settings_reenroll">Re-enroll now</string>
     <string name="settings_wifi">Wi-Fi</string>
     <string name="settings_android">Android Settings</string>
+    <string name="settings_confirm_remove">This phone was never enrolled. Remove SimFone MDM as device owner? No apps or data are deleted. You will then be asked to uninstall it.</string>
+    <string name="settings_remove_now">Remove SimFone MDM now</string>
     <string name="settings_send_logs">Send logs</string>
     <string name="settings_logs_sent">Logs queued for upload.</string>
     <string name="settings_temp_unlock">Temporary admin unlock (15 min)</string>
