@@ -42,8 +42,8 @@ android {
         // RELEASES: bump versionCode on master and CI publishes GitHub release v<versionName>.
         // versionCode must only ever grow, or Device Owner self-updates are refused.
         // A versionName with "-" (e.g. 0.2.0-exp.1) is published as a pre-release.
-        versionCode 10003
-        versionName "0.1.0-exp.3"
+        versionCode 1000099
+        versionName "1.0.0"
         buildFeatures {
             aidl true
             buildConfig = true
