@@ -102,7 +102,13 @@ public class InstallUtils {
             }
 
             try {
-                PackageInfo packageInfo = packageManager.getPackageInfo( application.getPkg(), 0 );
+                // For removals, hidden apps count as installed (Android reports them as missing)
+                PackageInfo packageInfo = application.isRemove()
+                        ? AppRemover.installedInfo(packageManager, application.getPkg())
+                        : packageManager.getPackageInfo( application.getPkg(), 0 );
+                if (packageInfo == null) {
+                    throw new PackageManager.NameNotFoundException(application.getPkg());
+                }
 
                 if (application.isRemove() && !application.getVersion().equals("0") &&
                         !areVersionsEqual(packageInfo.versionName, packageInfo.versionCode, application.getVersion(), application.getCode())) {

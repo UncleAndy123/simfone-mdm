@@ -138,6 +138,7 @@ Configuration → **Application settings** for package `com.simfone.mdm`:
 | `protected_packages` | CSV | `setUninstallBlocked` – e.g. launcher, KyCall, dpadsms |
 | `companion_packages` | CSV | also receive the `RELEASED`/`PARKED` broadcast |
 | `settings_icon` | `show`/`hide` | "SimFone Setup" app icon (default `show`) |
+| `self_update` | `release`/`prerelease`/`off` | in-app MDM updater from GitHub Releases (default `release`) |
 | `auto_time_required` | `true`/`false` | `setAutoTimeRequired` (default `true`) |
 | `apn_override` | JSON | Android 9+ APN override, e.g. `{"name":"SimFone","apn":"simfone.apn","mccmnc":"310260","type":"default,supl"}`; `0` removes it |
 | `intentional_relax` | `true` | allows a config that drops ≥50 % of restrictions/locked apps at once |

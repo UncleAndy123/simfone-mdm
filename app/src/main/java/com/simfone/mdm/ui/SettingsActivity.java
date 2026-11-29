@@ -182,6 +182,19 @@ public class SettingsActivity extends AppCompatActivity {
                 body.setText(e.getMessage());
             }
         }));
+        items.add(new Item(getString(R.string.settings_check_update), () -> {
+            body.setText(R.string.settings_working);
+            new Thread(() -> {
+                String r;
+                try {
+                    r = com.simfone.mdm.core.SelfUpdater.checkAndInstall(getApplicationContext(), true);
+                } catch (Exception e) {
+                    r = getString(R.string.settings_update_failed, e.getMessage());
+                }
+                final String result = r;
+                runOnUiThread(() -> body.setText(result));
+            }).start();
+        }));
         items.add(new Item(getString(R.string.settings_send_logs), () -> {
             RemoteLogger.resetState();
             RemoteLogger.sendLogsToServer(getApplicationContext());

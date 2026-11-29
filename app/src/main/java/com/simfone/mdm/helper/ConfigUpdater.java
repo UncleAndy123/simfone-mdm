@@ -32,6 +32,7 @@ import com.simfone.mdm.json.RemoteFile;
 import com.simfone.mdm.json.ServerConfig;
 import com.simfone.mdm.core.SyncStatus;
 import com.simfone.mdm.policy.PolicyEnforcer;
+import com.simfone.mdm.util.AppRemover;
 import com.simfone.mdm.pro.worker.DetailedInfoWorker;
 import com.simfone.mdm.server.ServerServiceKeeper;
 import com.simfone.mdm.service.PushLongPollingService;
@@ -784,7 +785,15 @@ public class ConfigUpdater {
                         }
                         // onAppRemoving() method contents
                         //updateMessageForApplicationRemoving( application.getName() );
-                        uninstallApplication(application.getPkg());
+                        if (Utils.isDeviceOwner(context)) {
+                            // SimFone: uninstall synchronously and verify the package is gone.
+                            // A failure is logged to the server and retried at the next sync
+                            // (the app is still in the config's remove list).
+                            AppRemover.uninstallAndVerify(context, application.getPkg());
+                            handler.post(() -> loadAndInstallApplications());
+                        } else {
+                            uninstallApplication(application.getPkg());
+                        }
 
                     } else if (application.getUrl() == null) {
                         handler.post( new Runnable() {

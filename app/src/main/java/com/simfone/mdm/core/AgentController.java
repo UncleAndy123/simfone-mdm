@@ -97,6 +97,7 @@ public class AgentController {
             }
 
             FallbackManifest.schedule(app);
+            SelfUpdater.schedule(app);
 
             // 2. Network part (upstream Headwind background flow)
             main.post(() -> Initializer.init(app, () -> {

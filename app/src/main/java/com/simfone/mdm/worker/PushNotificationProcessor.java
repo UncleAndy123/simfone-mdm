@@ -25,6 +25,7 @@ import android.os.PersistableBundle;
 import com.simfone.mdm.helper.SettingsHelper;
 import com.simfone.mdm.policy.PolicyEnforcer;
 import com.simfone.mdm.policy.ReleaseManager;
+import com.simfone.mdm.util.AppRemover;
 import com.simfone.mdm.util.LegacyUtils;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -264,13 +265,11 @@ public class PushNotificationProcessor {
         }
 
         // no_uninstall_apps also blocks our own uninstall: lift it only for this operation.
-        // The package manager checks the restriction asynchronously, so keep it lifted briefly.
         PolicyEnforcer.beginInstallWindow(context);
         try {
             String pkg = payload.getString("pkg");
-            InstallUtils.silentUninstallApplication(context, pkg);
-            RemoteLogger.log(context, Const.LOG_INFO, "Uninstalled application: " + pkg);
-            Thread.sleep(8000);
+            // Uninstalls, waits for the result and verifies the package is gone (logged to the server)
+            AppRemover.uninstallAndVerify(context, pkg);
         } catch (Exception e) {
             RemoteLogger.log(context, Const.LOG_WARN, "Uninstall request failed: " + e.getMessage());
             e.printStackTrace();
