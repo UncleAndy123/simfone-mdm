@@ -148,6 +148,21 @@ Configuration → **Application settings** for package `com.simfone.mdm`:
 A package/restriction removed from the config is reversed (the policy ledger remembers what SimFone
 applied). Removing most of them at once needs `intentional_relax=true` (sanity guard).
 
+### Removing preinstalled system apps (e.g. the stock browser)
+
+An app, even a Device Owner, cannot uninstall system apps. Two layers:
+
+1. **At install (ADB / Odoo setup commands):** removes it for the user, survives reboots:
+   ```
+   pm uninstall -k --user 0 com.android.browser
+   ```
+   Find the package names with `adb shell pm list packages -s`.
+2. **On enrolled phones:** mark the app "Remove" in the Headwind configuration. SimFone uninstalls
+   normal apps (verified), and hides system apps (gone for the user, re-applied every boot/sync).
+
+Release restores both (system apps removed with `pm uninstall --user 0` are re-installed from
+the system copy, hidden apps are un-hidden). A factory reset also restores them.
+
 ### Push messages (custom push in the panel or plugin)
 
 | Type | Payload | Effect |

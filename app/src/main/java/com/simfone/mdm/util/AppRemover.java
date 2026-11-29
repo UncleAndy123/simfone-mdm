@@ -67,7 +67,8 @@ public class AppRemover {
         boolean updatedSystem = (info.applicationInfo.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0;
         if (system && !updatedSystem) {
             RemoteLogger.log(app, Const.LOG_WARN, "Uninstall " + pkg
-                    + ": system app, cannot be uninstalled - add it to hidden_packages instead");
+                    + ": preinstalled system app, an app cannot uninstall it - it is hidden instead"
+                    + " (remove it for good with ADB: pm uninstall -k --user 0 " + pkg + ")");
             return Result.SYSTEM_APP;
         }
 
@@ -151,7 +152,7 @@ public class AppRemover {
         }
         if (updatedSystem && (after.applicationInfo.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0) {
             RemoteLogger.log(app, Const.LOG_WARN, "Uninstall " + pkg
-                    + ": system app updates removed, factory version remains - add it to hidden_packages to hide it");
+                    + ": system app updates removed, factory version remains and is hidden instead");
             return Result.SYSTEM_APP;
         }
         RemoteLogger.log(app, Const.LOG_ERROR, "Uninstall " + pkg + " FAILED: still installed"

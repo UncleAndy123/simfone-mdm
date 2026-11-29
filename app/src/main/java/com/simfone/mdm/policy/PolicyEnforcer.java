@@ -284,6 +284,10 @@ public class PolicyEnforcer {
 
         Set<String> hidden = csv(settings.getAppPreference(self, SETTING_HIDDEN));
         hidden.addAll(locked);
+        // Preinstalled system apps marked "Remove" in the config can't be uninstalled by an app:
+        // hide them instead (gone for the user, can't run, re-applied every boot/sync)
+        Set<String> removedSystemApps = systemAppsMarkedRemove(context, settings.getConfig());
+        hidden.addAll(removedSystemApps);
         hidden.removeAll(unlocked);
         hidden.remove(self);
 
@@ -299,6 +303,7 @@ public class PolicyEnforcer {
         ComponentName admin = LegacyUtils.getAdminComponentName(context);
 
         // Hidden
+        Set<String> wasHidden = ledger.getSet(PolicyLedger.HIDDEN);
         for (String pkg : hidden) {
             try {
                 if (dpm.setApplicationHidden(admin, pkg, true) || dpm.isApplicationHidden(admin, pkg)) {
@@ -316,6 +321,18 @@ public class PolicyEnforcer {
                 } catch (Exception e) {
                     Log.w(TAG, "unhide " + pkg + ": " + e.getMessage());
                 }
+            }
+        }
+
+        for (String pkg : removedSystemApps) {
+            try {
+                if (dpm.isApplicationHidden(admin, pkg) && !wasHidden.contains(pkg)) {
+                    RemoteLogger.log(context, Const.LOG_INFO, "System app " + pkg
+                            + " marked Remove: hidden and verified (system apps can only be removed via ADB pm uninstall --user 0)");
+                } else if (!dpm.isApplicationHidden(admin, pkg)) {
+                    RemoteLogger.log(context, Const.LOG_ERROR, "System app " + pkg + " marked Remove: hiding FAILED");
+                }
+            } catch (Exception ignored) {
             }
         }
 
@@ -363,6 +380,23 @@ public class PolicyEnforcer {
                 }
             }
         }
+    }
+
+    /** Config applications marked "Remove" that are preinstalled system apps still present for the user. */
+    private static Set<String> systemAppsMarkedRemove(Context context, ServerConfig config) {
+        Set<String> result = new LinkedHashSet<>();
+        if (config == null || config.getApplications() == null) return result;
+        android.content.pm.PackageManager pm = context.getPackageManager();
+        for (com.simfone.mdm.json.Application a : config.getApplications()) {
+            if (!a.isRemove() || a.getPkg() == null) continue;
+            if (a.getType() != null && !com.simfone.mdm.json.Application.TYPE_APP.equals(a.getType())) continue;
+            android.content.pm.PackageInfo info = com.simfone.mdm.util.AppRemover.installedInfo(pm, a.getPkg());
+            if (info != null && (info.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) {
+                result.add(a.getPkg());
+            }
+        }
+        result.remove(context.getPackageName());
+        return result;
     }
 
     private static void applyAutoTime(Context context, PolicyLedger ledger) {

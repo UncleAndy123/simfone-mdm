@@ -218,6 +218,22 @@ public class ReleaseManager {
             }
         }
 
+        // --- Preinstalled system apps removed for this user (ADB "pm uninstall --user 0"):
+        //     the Device Owner can re-install the existing system copy
+        for (PackageInfo p : all) {
+            if (p.applicationInfo == null) continue;
+            boolean system = (p.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+            boolean installed = (p.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_INSTALLED) != 0;
+            if (system && !installed) {
+                try {
+                    dpm.enableSystemApp(admin, p.packageName);
+                    RemoteLogger.log(app, Const.LOG_INFO, "Restored system app " + p.packageName);
+                } catch (Exception e) {
+                    Log.w(TAG, "enableSystemApp " + p.packageName + ": " + e.getMessage());
+                }
+            }
+        }
+
         // --- Permission grant states -> DEFAULT (user decides again)
         for (PackageInfo p : all) {
             if (p.requestedPermissions == null) continue;
